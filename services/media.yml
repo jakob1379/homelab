@@ -65,6 +65,17 @@ services:
       - homepage.href=https://jellyfin.${DOMAIN:-localhost.me}
       - homepage.description=Stream and manage your media library
     restart: unless-stopped
+  jellyfin-transcoder:
+    profiles: [apps, dev, prod]
+    image: linuxserver/jellyfin:10.11.8
+    entrypoint: [/bin/bash, /auto-transcode.sh]
+    user: ${PUID:-1000}:${PGID:-1000}
+    init: true
+    network_mode: none
+    volumes:
+      - media_data:/data
+      - ../config/jellyfin/auto-transcode.sh:/auto-transcode.sh:ro
+    restart: unless-stopped
   seerr:
     profiles: [apps, dev, prod]
     image: ghcr.io/seerr-team/seerr:v3.2.0
