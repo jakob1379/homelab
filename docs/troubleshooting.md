@@ -17,9 +17,9 @@ homelab-pods-dockhand-1 fnsys/dockhand:v1.0.28 Up
 # 2. Main stack foundation
 $ docker compose ps traefik sablier whoami
 NAME                IMAGE                   STATUS
-homelab-traefik-1   traefik:3.6.9           Up (healthy)
-homelab-sablier-1   sablierapp/sablier:1.8.1 Up
-homelab-whoami-1    traefik/whoami:v1.10.4  Up
+homelab-traefik-1   traefik:3.8.2           Up (healthy)
+homelab-sablier-1   sablierapp/sablier:1.22.1 Up
+homelab-whoami-1    traefik/whoami:v1.12.0  Up
 ```
 
 Those two commands tell you whether you are debugging:

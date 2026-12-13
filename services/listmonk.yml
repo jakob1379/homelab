@@ -2,7 +2,7 @@
 services:
   listmonk-postgres:
     profiles: [apps, dev, prod]
-    image: postgres:17.9-alpine3.23
+    image: postgres:17.12-alpine3.25
     environment:
       - POSTGRES_USER=${LISTMONK_db__user:-listmonk}
       - POSTGRES_PASSWORD=${LISTMONK_db__password:?Set LISTMONK_db__password in .env,
@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
   listmonk:
     profiles: [apps, dev, prod]
-    image: listmonk/listmonk:v6.1.0
+    image: listmonk/listmonk:v6.2.0
     depends_on:
       listmonk-postgres:
         condition: service_healthy
@@ -54,7 +54,7 @@ services:
     restart: unless-stopped
   cftunnel:
     profiles: [tunnel]
-    image: cloudflare/cloudflared:2025.1.0
+    image: cloudflare/cloudflared:2026.12.0
     command: tunnel --no-autoupdate run
     restart: unless-stopped
     networks: [listmonk]

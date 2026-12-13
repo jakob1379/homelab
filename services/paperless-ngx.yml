@@ -2,7 +2,7 @@
 services:
   paperless-postgres:
     profiles: [apps, dev, prod]
-    image: postgres:17.9-alpine3.23
+    image: postgres:17.12-alpine3.25
     restart: unless-stopped
     networks: [paperless]
     volumes: ['paperless_postgres_data:/var/lib/postgresql/data']
@@ -128,7 +128,7 @@ services:
           memory: 512M
   paperless-redis:
     profiles: [apps, dev, prod]
-    image: redis:7.4.8-alpine3.21
+    image: redis:7.4.12-alpine3.22
     restart: unless-stopped
     networks: [paperless]
     volumes: ['paperless_redis:/data']
@@ -147,13 +147,13 @@ services:
           memory: 128M
   paperless-gotenberg:
     profiles: [apps, dev, prod]
-    image: gotenberg/gotenberg:8.30.1
+    image: gotenberg/gotenberg:8.40.0
     restart: unless-stopped
     networks: [paperless]
     command:
       - gotenberg
       - --chromium-disable-javascript=true
-      - --chromium-allow-list=file:///tmp/.*
+      - --chromium-allow-list=^file:///tmp/.*
     deploy:
       resources:
         limits:
@@ -164,7 +164,7 @@ services:
           memory: 256M
   paperless-tika:
     profiles: [apps, dev, prod]
-    image: apache/tika:3.1.0.0
+    image: apache/tika:3.4.0.0
     restart: unless-stopped
     networks: [paperless]
     deploy:

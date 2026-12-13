@@ -2,7 +2,7 @@
 x-traefik-local-env: &traefik-local-env
   DOMAIN: ${DOMAIN:-localhost.me}
 x-traefik-common: &traefik-common
-  image: traefik:3.6.9
+  image: traefik:3.8.2
   ports: ['80:80', '443:443']
   networks:
     traefik_public:
@@ -82,7 +82,7 @@ x-traefik-prod-overrides: &traefik-prod-overrides
 services:
   prod-check:
     profiles: [prod]
-    image: busybox:1.37.0
+    image: busybox:1.38.0
     network_mode: none
     environment:
       DOMAIN: ${DOMAIN:-}
@@ -105,7 +105,7 @@ services:
       - *traefik-prod-overrides
   sablier:
     profiles: [infra, dev, prod]
-    image: sablierapp/sablier:1.8.1
+    image: sablierapp/sablier:1.22.1
     command: [start, --provider.name=docker]
     depends_on:
       traefik-dev:
@@ -127,7 +127,7 @@ services:
           memory: 64M
   whoami:
     profiles: [infra, dev, prod]
-    image: traefik/whoami:v1.10.4
+    image: traefik/whoami:v1.12.0
     depends_on:
       traefik-dev:
         condition: service_healthy
@@ -193,7 +193,7 @@ services:
           memory: 128M
   netalertx:
     profiles: [infra, dev, prod]
-    image: ghcr.io/jokob-sk/netalertx:26.4.6
+    image: ghcr.io/jokob-sk/netalertx:26.11.1
     network_mode: host
     depends_on:
       traefik-dev:

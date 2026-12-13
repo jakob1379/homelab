@@ -47,5 +47,5 @@ providers:
 experimental:
   plugins:
     sablier:
-      moduleName: github.com/sablierapp/sablier
-      version: v1.8.1
+      moduleName: github.com/sablierapp/sablier-traefik-plugin
+      version: v1.6.0

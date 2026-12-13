@@ -2,7 +2,7 @@
 services:
   rustfs:
     profiles: [infra, dev, prod]
-    image: rustfs/rustfs:1.0.0-alpha.92
+    image: rustfs/rustfs:1.0.0-alpha.99
     depends_on:
       traefik-dev:
         condition: service_healthy
