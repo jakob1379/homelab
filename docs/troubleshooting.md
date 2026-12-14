@@ -249,3 +249,80 @@ homelab-jellyfin-1  linuxserver/jellyfin:...             Up
 ```
 
 If `torrent`, `sonarr`, `radarr`, `flaresolverr`, or `byparr` cannot reach the network, debug `gluetun` first.
+
+---
+
+## Jellyfin Does Not Start: `/dev/dri` Is Missing
+
+`jellyfin` maps `/dev/dri` for VAAPI hardware transcoding. When the host has no `/dev/dri`, Docker refuses to create the container:
+
+```text
+error gathering device information while adding custom device "/dev/dri": no such file or directory
+```
+
+This happens in two places:
+
+- a dev machine without a GPU
+- the production VM when the Radeon 680M passthrough from Proxmox is broken
+
+### Dev machine without a GPU
+
+Remove the mapping with a local override file. Docker Compose loads `docker-compose.override.yml` automatically. Do not commit it.
+
+```bash title="Drop the GPU mapping locally"
+$ cat > docker-compose.override.yml <<'YAML'
+services:
+  jellyfin:
+    devices: !reset []
+YAML
+```
+
+Jellyfin then runs without hardware acceleration. Set **Dashboard → Playback → Transcoding → Hardware acceleration** to **None** in that instance.
+
+### Production VM
+
+Production layout:
+
+- Proxmox host `pve` binds the iGPU (`0000:05:00.0`, `1002:1681`) to `vfio-pci` at boot through `/etc/modprobe.d/vfio-680m.conf` and `/etc/modules-load.d/vfio.conf`.
+- VM 100 has `machine: q35` and `hostpci0: 0000:05:00.0,pcie=1,romfile=vbios_680m.bin`.
+- `/usr/share/kvm/vbios_680m.bin` is the vBIOS image from the host's ACPI `VFCT` table.
+- The VM's NixOS config (`jakob1379/nix-config`, `nixos/hosts/vm/base.nix`) sets `hardware.enableRedistributableFirmware = true` for the `amdgpu` firmware.
+
+Do not change these settings without a replacement:
+
+- `romfile`: without it the guest logs `amdgpu: Unable to locate a BIOS ROM`.
+- `q35` and `pcie=1`: on the default `i440fx` machine type the GPU sits on the root bus, and the guest reads QEMU's VGA BIOS instead of the AMD vBIOS.
+
+Find which layer broke:
+
+```bash title="Check the GPU from the VM out to the host"
+# 1. VM: the render node must exist
+$ ls /dev/dri
+by-path  card0  card1  renderD128
+
+# 2. VM: amdgpu must initialise
+$ sudo dmesg | grep -iE 'amdgpu.*(vbios|fatal|Initialized)'
+amdgpu 0000:01:00.0: amdgpu: Fetched VBIOS from ROM BAR
+[drm] Initialized amdgpu ...
+
+# 3. Host: vfio-pci must own the GPU, and VM 100 must have the passthrough
+$ lspci -nnk -s 05:00.0 | grep driver
+	Kernel driver in use: vfio-pci
+$ qm config 100 | grep -E 'machine|hostpci'
+hostpci0: 0000:05:00.0,pcie=1,romfile=vbios_680m.bin
+machine: q35
+```
+
+Common causes:
+
+- **`amdgpu` in the VM reports `Fatal error during GPU init` after a host kernel or BIOS update.** Proxmox cannot reset this GPU, so the guest can find it in a bad state. Reboot the host first. If that does not fix it, read the vBIOS from `/sys/firmware/acpi/tables/VFCT` again, because a BIOS update can change it.
+- **The host driver is `amdgpu`, not `vfio-pci`.** The modprobe files are missing or the initramfs is old. Run `update-initramfs -u -k all` and reboot the host.
+- **`/dev/dri` exists in the VM but there is no `renderD128`.** The NixOS generation has no `amdgpu` firmware. Check that the running generation comes from a `nix-config` commit with `enableRedistributableFirmware`.
+
+To bring Jellyfin back before you fix the GPU, take out the GPU in this order:
+
+1. Remove the `devices` line from `jellyfin` in `services/media.yml`, then redeploy through Dockhand.
+2. Set Jellyfin hardware acceleration to **None**.
+3. Optional: on the host, run `qm set 100 --delete hostpci0`, then stop and start VM 100. Keep `q35`. The VM network interface is `enp6s18` on `q35`.
+
+`/root/vm100.conf.pre-q35` on `pve` has the VM config from before the passthrough. Restore it only as a last resort. It changes the machine type back to `i440fx`, which renames the network interface to `ens18`.
