@@ -2,7 +2,7 @@
 services:
   speedtest-tracker:
     profiles: [apps, dev, prod]
-    image: lscr.io/linuxserver/speedtest-tracker:v1.13.12-ls144
+    image: lscr.io/linuxserver/speedtest-tracker:v1.15.3-ls187
     restart: unless-stopped
     environment:
       - APP_KEY=base64:${SPEEDTEST_APP_KEY:?Generate a key with `openssl rand -base64
@@ -45,7 +45,7 @@ services:
           memory: 256M
   speedtest-trigger:
     profiles: [apps, dev, prod]
-    image: bash:5.2-alpine3.22
+    image: bash:5.3-alpine3.25
     depends_on:
       speedtest-tracker:
         condition: service_started
