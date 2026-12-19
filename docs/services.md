@@ -137,7 +137,8 @@ Required vars:
 
 | Service | Access | Profile(s) | Routing source | Sleep | Notes |
 |---|---|---|---|---|---|
-| **Jellyfin** | `https://jellyfin.${DOMAIN}` | `apps`, `dev`, `prod` | Docker labels on `jellyfin` | No | media server |
+| **Jellyfin** | `https://jellyfin.${DOMAIN}` | `apps`, `dev`, `prod` | Docker labels on `jellyfin` | No | media server; VAAPI through `/dev/dri` (Radeon 680M passed through from Proxmox to the VM, q35 + `pcie=1` + `romfile`), so the container fails to start if the host has no `/dev/dri`; see [Troubleshooting](troubleshooting.md#jellyfin-does-not-start-devdri-is-missing) |
+| **jellyfin-transcoder** | none (`network_mode: none`) | `apps`, `dev`, `prod` | None | No | `config/jellyfin/auto-transcode.sh`; every 15 min rewrites files in `/data/movies` and `/data/tv` older than 60 min to H.264 8-bit SDR + AAC (≤5.1) in place, keeping resolution, subtitles and attachments, so clients direct play; HDR is tonemapped to SDR; failed files are skipped until restart |
 | **Seerr** | `https://requests.${DOMAIN}` | `apps`, `dev`, `prod` | `config/traefik/dyn/seerr.yml` | Yes, `30m` | request UI |
 | **Immich Power Tools** | `https://immich-tools.${DOMAIN}` | `apps`, `dev`, `prod` | `config/traefik/dyn/immich-power-tools.yml` | Yes, `30m` | separate helper app, not core Immich routing |
 | **torrent** | `https://torrent.${DOMAIN}` | `apps`, `dev`, `prod` | Docker labels on `gluetun` | No | qBittorrent service name is `torrent`; shares `gluetun` network namespace |
