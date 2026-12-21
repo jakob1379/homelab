@@ -86,7 +86,7 @@ has_config_value() {
         return 0
     fi
 
-    [[ -f ".env" ]] && grep -Eq "^${var_name}=.+" ".env"
+    [[ -f ".env" ]] && grep -Eq "^[[:space:]]*(export[[:space:]]+)?${var_name}[[:space:]]*[=:].+" ".env"
 }
 
 generate_base64_key() {
