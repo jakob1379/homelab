@@ -67,5 +67,6 @@ Treat these as likely to break routing or deployment:
 
 ## Validation
 - Run the checks defined in `.github/workflows/test-docker-compose.yml`
+- To run them locally, create `.env` with `CI=true nix develop -c bash setup-dev.sh`: the dev shell has the `mkcert` the script needs, and `CI=true` adds the placeholder for `PAPERLESS_ADMIN_PASSWORD`
 - Run `prek run -a`
 - If you changed compose or routing, validate the affected stack config before calling the work done
