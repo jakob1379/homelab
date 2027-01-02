@@ -86,7 +86,7 @@ has_config_value() {
         return 0
     fi
 
-    [[ -f ".env" ]] && grep -Eq "^${var_name}=.+" ".env"
+    [[ -f ".env" ]] && grep -Eq "^[[:space:]]*(export[[:space:]]+)?${var_name}[[:space:]]*[=:][[:space:]]*([^[:space:]\"']|\"[^\"]|'[^']|[\"']$)" ".env"
 }
 
 generate_base64_key() {
@@ -329,8 +329,14 @@ if (( dev_placeholder_failures > 0 )); then
     exit 1
 fi
 
+if has_config_value LISTMONK_db__password; then
+    log_error "LISTMONK_db__password was renamed to LISTMONK_DB_PASSWORD"
+    log_error "Set LISTMONK_DB_PASSWORD to the password your Listmonk database already uses, remove LISTMONK_db__password, then rerun setup-dev.sh"
+    exit 1
+fi
+
 generated_key_failures=0
-for generated_key in PAPERLESS_DBPASS IMMICH_DB_PASSWORD LISTMONK_db__password PAPERLESS_SECRET_KEY NEXTAUTH_SECRET MEILI_MASTER_KEY DUMBASSETS_SESSION_SECRET HERMES_DASHBOARD_BASIC_AUTH_PASSWORD HERMES_DASHBOARD_BASIC_AUTH_SECRET; do
+for generated_key in PAPERLESS_DBPASS IMMICH_DB_PASSWORD LISTMONK_DB_PASSWORD PAPERLESS_SECRET_KEY NEXTAUTH_SECRET MEILI_MASTER_KEY DUMBASSETS_SESSION_SECRET HERMES_DASHBOARD_BASIC_AUTH_PASSWORD HERMES_DASHBOARD_BASIC_AUTH_SECRET; do
     if ! ensure_generated_dev_key "$generated_key"; then
         generated_key_failures=1
     fi
@@ -341,7 +347,7 @@ fi
 
 required_vars=(
     IMMICH_DB_PASSWORD
-    LISTMONK_db__password
+    LISTMONK_DB_PASSWORD
     PAPERLESS_DBPASS
     PAPERLESS_ADMIN_PASSWORD
     PAPERLESS_SECRET_KEY
